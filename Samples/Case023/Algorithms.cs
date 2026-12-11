@@ -14,11 +14,11 @@ public static class Case023
     public static void Run()
     {
         var sb = new System.Text.StringBuilder();
-        const int n = 17;   // 半高（含中线）
+        const int n = 7;   // 半高（含中线）
 
         ShowCaptured(sb, $"n = {n} 的菱形：");
         foreach (var line in Diamond(n))
-        ShowCaptured(sb, line);
+            ShowCaptured(sb, line);
 
         ShowCaptured(sb);
         ShowCaptured(sb, "推导：第 i 行（i 从 1 到 n）空格 = n-i，星号 = 2i-1；下半部分镜像。");
@@ -31,12 +31,12 @@ public static class Case023
     }
 
     internal static List<string> Diamond(int n)
-        {
-            var lines = new List<string>();
-            for (var i = 1; i <= n; i++)
-                lines.Add(new string(' ', n - i) + new string('*', 2 * i - 1));
-            for (var i = n - 1; i >= 1; i--)
-                lines.Add(new string(' ', n - i) + new string('*', 2 * i - 1));
-            return lines;
-        }
+    {
+        var lines = new List<string>();
+        for (var i = 1; i <= n; i++)
+            lines.Add(new string(' ', n - i) + new string('*', 2 * i - 1));
+        for (var i = n - 1; i >= 1; i--)
+            lines.Add(new string(' ', n - i) + new string('*', 2 * i - 1));
+        return lines;
+    }
 }
