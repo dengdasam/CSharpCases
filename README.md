@@ -6,6 +6,10 @@
 > 当前进度：**已完成 189 题**（001~200 编号区间内，实际覆盖 189 个可运行示例）。
 > 每道题都是一个**能独立 `dotnet run` 起来的小项目**，跑起来就有真实输出。
 
+> **只想看看效果、不想装 SDK？**
+> 去 [Releases](https://github.com/dengdasam/CSharpCases/releases/latest) 下载 `CSharpCases.Viewer-win-x64.zip`，
+> 解压双击就是**自包含单文件**的查看器，不需要预装 .NET 运行时。
+
 ## 环境要求
 
 | 项目 | 要求 |
@@ -16,6 +20,9 @@
 
 Linux / macOS 无法编译本项目：`TargetFramework=net10.0-windows` + `UseWindowsForms=true`
 在非 Windows 上会直接报 `NETSDK1100`。这是有意取舍——见文末「设计决策」。
+
+> 查看器本身可以下载自包含版本直接跑；但**运行示例**仍然需要本机有 .NET 10 SDK，
+> 因为查看器是起 `dotnet run` 子进程来执行的（原因见「设计决策 4」）。
 
 ## 快速开始
 
