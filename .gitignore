@@ -5,6 +5,9 @@ obj/
 [Oo]bj/
 artifacts/
 
+## 自包含发布产物（dotnet publish 输出，走 GitHub Release 发布，不进 Git）
+publish/
+
 ## 批量运行输出（scripts/run_samples.py 生成，属派生数据）
 out/
 
