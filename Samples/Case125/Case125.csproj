@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Local</RootNamespace>
+    <AssemblyName>Sample125</AssemblyName>
+    <NoWarn>$(NoWarn);CA1416;CS8321</NoWarn>
+  </PropertyGroup>
+
+  <!-- Program.cs 与 Algorithms.cs 由 SDK 默认包含；这里补一份共享的控制台小工具 -->
+  <ItemGroup>
+    <Compile Include="..\_shared\Helpers.cs" Link="Helpers.cs" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,30 @@
+## 换行策略
+#
+# 仓库内存 LF，检出到工作区时：
+#   - .cs / .csproj / .md / .json / .py 等文本 → 跟随各平台默认
+#   - .cmd / .bat → 强制 CRLF（cmd.exe 需要）
+#
+# 不做这项声明的话，Windows 上 clone 会看到满屏 "LF will be replaced by CRLF"
+# 警告，而且不同人提交的换行会来回翻转。
+
+* text=auto
+
+## 源码与文档
+*.cs            text
+*.csproj        text
+*.props         text
+*.slnx          text
+*.json          text
+*.md            text
+*.py            text
+*.txt           text
+
+## Windows 脚本必须是 CRLF
+*.cmd           text eol=crlf
+*.bat           text eol=crlf
+
+## 二进制，别碰
+*.png           binary
+*.ico           binary
+*.exe           binary
+*.dll           binary

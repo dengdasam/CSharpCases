@@ -1,0 +1,53 @@
+## Build results
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+## 批量运行输出（scripts/run_samples.py 生成，属派生数据）
+out/
+
+## 查看器 --dump-layout 的自检输出
+layout.txt
+
+## .NET
+*.user
+*.userosscache
+*.suo
+*.userprefs
+project.lock.json
+project.files
+*.nuget.props
+*.nuget.targets
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+## Rider / VS Code
+.idea/
+.vs/
+.vscode/
+*.swp
+*.swo
+
+## OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+## Misc
+*.log
+*.tmp
+_ReSharper*/
+*.DotSettings.user

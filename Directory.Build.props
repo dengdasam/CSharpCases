@@ -1,0 +1,26 @@
+<Project>
+
+  <!--
+    全仓公共编译设置。单个 csproj 只写自己特有的东西
+    （OutputType / RootNamespace / 包引用 / 项目引用）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Samples/ 下每个示例页都是一个独立可运行的顶级语句程序。
+    这里统一把页内文件里 `Algorithms.` 前缀「抹掉」，让它能直接写成 `Foo()`。
+    原理是 CS 文件里用 `` ` `` 开启一个命名空间别名——于是页内定义的普通类
+    可以直接当函数用（using static 对同命名空间的类型无效）。
+  -->
+  <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Sample'))">
+    <Using Include="Local" Alias="Global" />
+  </ItemGroup>
+
+</Project>
