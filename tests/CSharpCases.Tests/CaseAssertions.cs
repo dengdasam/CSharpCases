@@ -7,7 +7,12 @@ namespace CSharpCases.Tests;
 /// 前 100 题的关键值断言。
 /// 与 SmokeTests 的「能跑通」互补：这里锁住业务结果，防止改实现时悄悄算错。
 /// 只断言确定性输出，随机/计时类题目除外。
+///
+/// 归属 <see cref="SamplesBuiltCollection"/> 是为了等示例编译完再跑：
+/// 这些断言要起子进程执行 SampleNNN.dll，如果和夹具里的并发构建撞在一起，
+/// 会读到半成品产物而误报失败。
 /// </summary>
+[Collection(SamplesBuiltCollection.Name)]
 public sealed class CaseAssertions
 {
     // ── 001 数字组合 ──────────────────────────────────────────

@@ -1,0 +1,49 @@
+name: CI
+
+# 目的：把「clone 后能不能一条命令跑通」这件事持续守住。
+# 只在 Windows 上跑——本仓库是 net10.0-windows + WinForms，Linux runner 会直接
+# 报 NETSDK1100（见 README「设计决策 1」）。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: 构建 + 全量测试
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 安装 .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          # global.json 限定了 10.0.100 下限 + latestMajor，这里装 10.0.x 即可；
+          # 若 runner 镜像自带更高版本，rollForward 会自然选用它。
+          dotnet-version: '10.0.x'
+
+      - name: 显示 SDK 信息
+        run: dotnet --info
+
+      - name: 编译解决方案
+        run: dotnet build CSharpCases.slnx -c Release --nologo
+
+      # 关键一步：不预先单独构建 Samples。
+      # dotnet test 的集合夹具会自动把 189 个示例并发编好——这恰好也验证了
+      # 「新人 clone 后直接 dotnet test 能不能跑通」这条主路径没坏。
+      - name: 全量测试
+        run: dotnet test -c Release --nologo --logger "console;verbosity=normal"
+
+      - name: 上传测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/TestResults/**'
+          if-no-files-found: ignore

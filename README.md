@@ -1,10 +1,13 @@
 # C# 版 200 题示例（对齐 Python100Cases）
 
+[![CI](https://github.com/dengdasam/CSharpCases/actions/workflows/ci.yml/badge.svg)](https://github.com/dengdasam/CSharpCases/actions/workflows/ci.yml)
+
 参考 [Python100Cases](https://github.com/dengdasam/Python100Cases) 重写的 C# 版本。
 目标不是逐行直译，而是**用 C# 的方式重新讲一遍同样的知识点**，并补上 C# 特有的坑。
 
 > 当前进度：**已完成 189 题**（001~200 编号区间内，实际覆盖 189 个可运行示例）。
 > 每道题都是一个**能独立 `dotnet run` 起来的小项目**，跑起来就有真实输出。
+> clone 后 `dotnet test` 一条命令即可全量验证（自动编译，见「测试覆盖」）。
 
 > **只想看看效果、不想装 SDK？**
 > 去 [Releases](https://github.com/dengdasam/CSharpCases/releases/latest) 下载 `CSharpCases.Viewer-win-x64.zip`，
@@ -15,8 +18,12 @@
 | 项目 | 要求 |
 |:--|:--|
 | 操作系统 | **仅 Windows**（含 6 道 WinForms 图形题，全仓统一 Windows 专属） |
-| SDK | .NET 10 SDK（LTS，支持至 2028-11） |
+| SDK | **.NET 10 SDK 或更高**（`global.json` 下限 10.0.100，`rollForward: latestMajor` 允许用 11/12 等新版本编译） |
 | 目标框架 | `net10.0-windows` |
+
+> **SDK 版本说明**：`global.json` 写的是 `10.0.100` + `latestMajor`，意思是最低要装了
+> **.NET 10 SDK**，装了更新的（如 .NET 11）也照常工作、不会报错。目标框架固定为
+> `net10.0-windows`，所以**产物始终是 .NET 10 程序**，跟用哪个 SDK 编译无关。
 
 Linux / macOS 无法编译本项目：`TargetFramework=net10.0-windows` + `UseWindowsForms=true`
 在非 Windows 上会直接报 `NETSDK1100`。这是有意取舍——见文末「设计决策」。
@@ -70,9 +77,20 @@ dotnet run --project Samples/Case200   # 线程与异步
 dotnet run --project src/CSharpCases.WinForms -- list
 dotnet run --project src/CSharpCases.WinForms -- 056
 
-# 跑测试
+# 跑测试（会自动先编译 189 个示例，首次约 3~5 分钟）
 dotnet test
 ```
+
+> **`dotnet test` 会自动编译示例**，不需要先手动 build。
+> 这些示例项目刻意不放进解决方案（理由见「设计决策 2」），所以 `dotnet test`
+> 本身不会顺带编译它们；测试用集合夹具在开始前统一并发编一遍，编过就跳过。
+>
+> 想先手动编、只想跑测试不想等，可以：
+>
+> ```bash
+> python scripts/build_samples.py      # 4 路并发编译，约 2 分钟
+> dotnet test                          # 此时构建步骤全部命中缓存，即刻开跑
+> ```
 
 > **cmd 用户注意**：切目录要用 `cd /d D:\...\CSharpCases`（`/d` 是 cmd 的参数，
 > 后面必须跟 Windows 路径 `D:\`，不能写 `/d/workbuddy/...`）。
@@ -275,6 +293,17 @@ dotnet test
 # CSharpCases.Tests:           410 passed
 # CSharpCases.WinForms.Tests:   10 passed
 ```
+
+**一条命令从零跑通**：clone 后直接 `dotnet test`，不用先 build。
+测试会在开始前用集合夹具（`SamplesBuiltFixture`）把 189 个示例并发编译一遍
+（4 路并发，约 2 分钟），编过就跳过。
+
+这个设计解决了两个具体的坑：
+
+- **示例不在解决方案里**，`dotnet test` 不会顺带编译它们，所以必须显式构建
+- **并发构建与并发跑测试冲突**：如果让 189 个测试各自触发构建，多个 `dotnet build`
+  会互抢 `obj/` 目录、读到半成品产物。所以全部 403 个依赖示例产物的测试
+  都归属同一个 `[Collection]`，等夹具编完才开始跑
 
 `CSharpCases.Tests` 分三层：
 

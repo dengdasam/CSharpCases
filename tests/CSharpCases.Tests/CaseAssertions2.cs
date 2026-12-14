@@ -12,7 +12,11 @@ namespace CSharpCases.Tests;
 ///
 /// 有随机/计时成分的题（189/194/200）只断言结构性文案，
 /// 具体数值每次都在变，断死会常年飘红。
+///
+/// 归属 <see cref="SamplesBuiltCollection"/>：这些断言要起子进程执行 SampleNNN.dll，
+/// 必须等夹具把示例编译完再跑。
 /// </summary>
+[Collection(SamplesBuiltCollection.Name)]
 public sealed class CaseAssertions2
 {
     // ── 188 有理数与分数 ──────────────────────────────────────

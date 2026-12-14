@@ -12,23 +12,17 @@ namespace CSharpCases.Tests;
 /// </summary>
 public static class SampleRunner
 {
-    private static readonly string SamplesDir = FindSamplesDir();
-
-    private static string FindSamplesDir()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "Samples")))
-            dir = dir.Parent;
-        if (dir is null) throw new InvalidOperationException("找不到含 Samples/ 的仓库根目录");
-        return Path.Combine(dir.FullName, "Samples");
-    }
-
     /// <summary>跑一题，返回 stdout。失败就抛，带完整上下文，方便定位。</summary>
     public static string Run(string number)
     {
-        var dll = Path.Combine(SamplesDir, $"Case{number}", "bin", "Release", "net10.0-windows", $"Sample{number}.dll");
+        var caseName = $"Case{number}";
+
+        // 缺产物就补编一次（单独跑某条测试时也能用），已编过则是空操作
+        SampleBuilder.EnsureBuilt(caseName);
+
+        var dll = SampleBuilder.ArtifactPath(caseName);
         if (!File.Exists(dll))
-            throw new InvalidOperationException($"还没编译：{dll}\n先跑 dotnet build Samples/Case{number}");
+            throw new InvalidOperationException($"{caseName} 的编译产物不见了：{dll}");
 
         var psi = new ProcessStartInfo("dotnet", $"\"{dll}\"")
         {

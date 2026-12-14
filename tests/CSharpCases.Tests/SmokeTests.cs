@@ -5,6 +5,33 @@ using Xunit;
 namespace CSharpCases.Tests;
 
 /// <summary>
+/// 关键：先把 189 个示例并发编译完，再放 smoke test 进来跑。
+///
+/// 如果让每个测试自己触发构建，xUnit 默认并发跑测试类，会变成「189 个进程
+/// 同时抢 dotnet build」，反而更慢、还可能互相锁 obj 目录。所以用集合夹具
+/// 在测试开始前一次性编完（4 路并发，约两分钟），测试本身只负责跑进程。
+/// </summary>
+public sealed class SamplesBuiltFixture : IDisposable
+{
+    public SamplesBuiltFixture()
+    {
+        var numbers = SmokeTests.CaseNumbers();
+        SampleBuilder.BuildAll(numbers);
+        BuiltCount = numbers.Count;
+    }
+
+    public int BuiltCount { get; }
+
+    public void Dispose() { }
+}
+
+[CollectionDefinition(Name)]
+public sealed class SamplesBuiltCollection : ICollectionFixture<SamplesBuiltFixture>
+{
+    public const string Name = "SamplesBuilt";
+}
+
+/// <summary>
 /// 冒烟测试：把 Samples/CaseNNN 编出来的可执行文件当进程跑一遍。
 ///
 /// 这跟用户的真实使用方式完全一致——`dotnet run --project Samples/Case001`
@@ -16,21 +43,15 @@ namespace CSharpCases.Tests;
 ///   4. 不超时（没有死循环）
 ///
 /// 具体业务断言的测试写在 CaseAssertions.cs 里。
+///
+/// 编译由 <see cref="SamplesBuiltFixture"/> 在测试开始前统一完成，
+/// 所以 clone 后直接 `dotnet test` 就能跑，不必先手动 build。
 /// </summary>
+[Collection(SamplesBuiltCollection.Name)]
 public sealed class SmokeTests
 {
     /// <summary>仓库根目录（含 Samples/ 的那一层）。</summary>
-    private static string RepoRoot
-    {
-        get
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "Samples")))
-                dir = dir.Parent;
-            return dir?.FullName
-                   ?? throw new InvalidOperationException("找不到仓库根目录（含 Samples/ 的那层）");
-        }
-    }
+    private static string RepoRoot => SampleBuilder.RepoRoot;
 
     private static readonly string SamplesDir = Path.Combine(RepoRoot, "Samples");
 
@@ -74,10 +95,11 @@ public sealed class SmokeTests
     [MemberData(nameof(AllCaseNumbers))]
     public void 每题都能独立运行且有输出(string number)
     {
-        var exe = Path.Combine(SamplesDir, number, "bin", "Release", "net10.0-windows",
-                               $"Sample{number[4..]}.dll");
-        Assert.True(File.Exists(exe),
-            $"{number} 还没编译：{exe}\n先跑 dotnet build Samples/{number}，或 scripts/build_samples.py");
+        // 夹具已经编过一遍；这里再校验一次，是为了「单独跑某个 case」时也能自动补编
+        SampleBuilder.EnsureBuilt(number);
+
+        var exe = SampleBuilder.ArtifactPath(number);
+        Assert.True(File.Exists(exe), $"{number} 的编译产物不见了：{exe}");
 
         var psi = new ProcessStartInfo("dotnet", $"\"{exe}\"")
         {
